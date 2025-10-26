@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WORTECH ERP - Sistema de Orçamento (Design Aprimorado)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 1. Estrutura Geral: Cores Preto e Ciano */
+        :root {
+            --cor-principal: #00bcd4; /* Ciano vibrante */
+            --cor-principal-hover: #0097a7; /* Ciano escuro */
+            --cor-fundo-escuro: #121212; /* Fundo principal mais escuro */
+            --cor-fundo-claro: #1e1e1e; /* Painel/Card */
+            --cor-texto-claro: #e0e0e0;
+            --cor-borda: #333;
+            --cor-botao-sucesso: #4CAF50;
+            --cor-botao-perigo: #f44336;
+            --cor-shadow: rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Roboto', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: rgba(255, 255, 255);
+
+            color: var(--cor-texto-claro);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Container Principal */
+        .container {
+            display: flex;
+            width: 100%;
+        }
+
+        /* PAINEL LATERAL (Menu de Navegação) */
+        .sidebar {
+            width: 250px;
+            background-color: var(--cor-fundo-claro);
+            box-shadow: 2px 0 10px var(--cor-shadow);
+            display: flex;
+            flex-direction: column;
+            padding-top: 20px;
+        }
+        
+        .sidebar-logo {
+            text-align: center;
+            padding: 10px 0 30px;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--cor-principal);
+        }
+
+        .tabs-nav {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tabs-nav button {
+            background-color: transparent;
+            color: var(--cor-texto-claro);
+            border: none;
+            padding: 15px 20px;
+            text-align: left;
+            cursor: pointer;
+            border-left: 5px solid transparent;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            font-weight: 400;
+        }
+
+        .tabs-nav button:hover {
+            background-color: #2c2c2c;
+            border-left-color: var(--cor-principal);
+        }
+
+        .tabs-nav button.active {
+            background-color: #2c2c2c;
+            color: var(--cor-principal);
+            border-left-color: var(--cor-principal);
+            font-weight: 700;
+        }
+        
+        /* CONTEÚDO PRINCIPAL (Formulário e Visualização) */
+        .conteudo-principal {
+            flex-grow: 1;
+            display: flex;
+            overflow: hidden; /* Para garantir o scroll correto */
+        }
+
+        /* Painel de Formulário (Onde fica o conteúdo da aba) */
+        .painel-form {
+            width: 450px; /* Mais largo para melhor usabilidade dos forms */
+            background-color: var(--cor-fundo-claro);
+            padding: 20px;
+            border-right: 1px solid var(--cor-borda);
+            overflow-y: auto;
+        }
+        
+        .painel-form h3 {
+            color: var(--cor-principal);
+            border-bottom: 1px solid var(--cor-borda);
+            padding-bottom: 10px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Formulários e Inputs */
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+            font-weight: 300;
+            color: var(--cor-texto-claro);
+        }
+
+        input[type="text"], input[type="number"], input[type="date"], select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            margin-bottom: 5px;
+            border: 1px solid var(--cor-borda);
+            background-color: #2c2c2c;
+            color: var(--cor-texto-claro);
+            border-radius: 4px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--cor-principal);
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 188, 212, 0.5);
+        }
+        
+        /* Botões */
+        button {
+            background-color: var(--cor-principal);
+            color: var(--cor-fundo-escuro);
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.3s, opacity 0.3s;
+            margin-top: 5px;
+            margin-right: 5px;
+            font-weight: 700;
+        }
+
+        button:hover {
+            background-color: var(--cor-principal-hover);
+            opacity: 1;
+        }
+
+        .btn-success { background-color: var(--cor-botao-sucesso); color: white; }
+        .btn-success:hover { background-color: #388e3c; }
+        
+        .btn-danger { background-color: var(--cor-botao-perigo); color: white; }
+        .btn-danger:hover { background-color: #d32f2f; }
+        
+        .btn-secondary { background-color: #555; color: white; }
+        .btn-secondary:hover { background-color: #444; }
+
+        .form-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid var(--cor-borda);
+            border-radius: 6px;
+            background-color: #232323;
+        }
+
+        /* Visualização Dinâmica (Orçamento) */
+        .visualizacao-orcamento {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .orcamento-box {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: var(--cor-fundo-claro);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px var(--cor-shadow);
+        }
+
+        /* Cabeçalho do Orçamento (Inclui Fundo dinâmico) */
+        .orcamento-cabecalho {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid var(--cor-principal);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            /* Estilos dinâmicos aplicados via JS para imagem de fundo */
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            padding: 20px; /* Aumenta o padding para a imagem de fundo */
+        }
+        
+        .orcamento-logo img {
+            max-width: 180px;
+            height: auto;
+            border-radius: 4px;
+            background-color: rgba(255, 255, 255, 0.8); /* Fundo claro para o logo se a imagem de fundo for escura */
+            padding: 5px;
+        }
+
+        .orcamento-info-empresa {
+            text-align: right;
+            font-size: 0.95em;
+            color: var(--cor-texto-claro); /* Cor do texto padrão da visualização */
+            /* Fundo para melhorar a legibilidade se a imagem de fundo for carregada */
+            background-color: rgba(30, 30, 30, 0.7); 
+            padding: 10px;
+            border-radius: 4px;
+        }
+        
+        .orcamento-info-empresa h3 {
+            color: var(--cor-principal);
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+        .orcamento-titulo {
+            text-align: center;
+            color: var(--cor-principal);
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-weight: 300;
+            font-size: 1.8em;
+        }
+
+        /* Dados do Cliente e Orçamento */
+        .info-dados-cliente {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+            border: 1px solid var(--cor-borda);
+            padding: 15px;
+            border-radius: 6px;
+            background-color: #1a1a1a;
+        }
+        
+        .info-dados-cliente strong {
+            color: var(--cor-principal);
+            font-weight: 700;
+        }
+
+        /* Tabela de Itens */
+        .tabela-itens {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .tabela-itens th, .tabela-itens td {
+            border: none;
+            padding: 12px 8px;
+            text-align: left;
+        }
+
+        .tabela-itens th {
+            background-color: var(--cor-principal);
+            color: var(--cor-fundo-escuro);
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.85em;
+        }
+        
+        .tabela-itens thead tr {
+            border-radius: 4px 4px 0 0;
+            overflow: hidden;
+        }
+
+        .tabela-itens tbody tr {
+            border-bottom: 1px solid var(--cor-borda);
+        }
+        
+        .tabela-itens tbody tr:hover {
+            background-color: #232323;
+        }
+
+        .item-imagem {
+            max-width: 40px;
+            max-height: 40px;
+            border-radius: 2px;
+            vertical-align: middle;
+        }
+
+        /* Rodapé de Cálculos */
+        .orcamento-rodape {
+            margin-top: 30px;
+            border-top: 1px solid var(--cor-borda);
+            padding-top: 15px;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .calculos-finais {
+            width: 380px;
+            font-size: 1.1em;
+        }
+
+        .calculos-finais div {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #333;
+        }
+        
+        .calculos-finais div:last-child {
+            border-bottom: none;
+        }
+
+        .total-geral {
+            font-weight: bold;
+            color: var(--cor-principal);
+            font-size: 1.5em !important;
+            border-top: 2px solid var(--cor-principal) !important;
+            margin-top: 15px;
+            padding-top: 15px !important;
+        }
+        
+        .total-geral span:first-child {
+            font-weight: 400;
+            color: var(--cor-texto-claro);
+        }
+
+        /* Utilitários e CRUD Lists */
+        .crud-list, .orcamentos-list {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+        .crud-list li, .orcamentos-list li {
+            background-color: #2c2c2c;
+            margin-bottom: 8px;
+            padding: 12px;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid var(--cor-principal);
+        }
+        .crud-list li:hover {
+            background-color: #333;
+        }
+        
+        .crud-list button, .orcamentos-list button {
+            margin-left: 5px;
+            padding: 8px 12px;
+            font-size: 0.8em;
+            font-weight: 400;
+        }
+        
+        /* Estilo para impressão (Orçamento e Recibo) */
+        @media print {
+            body { background-color: white; color: black; }
+            .sidebar, .painel-form { display: none; }
+            .conteudo-principal { width: 100%; margin: 0; padding: 0; }
+            .visualizacao-orcamento { width: 100%; margin: 0; padding: 0; }
+            .orcamento-box { 
+                box-shadow: none; 
+                background-color: white; 
+                color: black; 
+                border: 1px solid #ccc; 
+                padding: 20px; 
+                max-width: 100%; 
+            }
+            /* Reset do cabeçalho para impressão */
+            .orcamento-cabecalho { 
+                border-bottom: 3px solid #000; 
+                background-image: none !important; /* Remove o fundo na impressão */
+                background-color: #f0f0f0; 
+            }
+            .orcamento-logo img { background-color: transparent; padding: 0; }
+            .orcamento-info-empresa { color: black; background-color: transparent; box-shadow: none; padding: 0; }
+            .orcamento-info-empresa h3 { color: black; }
+            
+            .orcamento-titulo { color: black; border-bottom: 1px solid #ccc; padding-bottom: 10px; }
+            .info-dados-cliente { border: 1px solid #ccc; background-color: #f0f0f0; color: #333; }
+            .info-dados-cliente strong { color: black; }
+            .tabela-itens th { background-color: #eee !important; color: black !important; }
+            .tabela-itens tbody tr { border-bottom: 1px solid #ccc; }
+            .orcamento-rodape { border-top: 1px solid #ccc; }
+            .total-geral { color: black !important; border-top: 2px solid #000 !important; }
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="sidebar">
+        <div class="sidebar-logo">WORTECH ERP</div>
+        <div class="tabs-nav" id="tabs-nav">
+            <button onclick="mudarAba('aba-orcamento-dados')" class="active">1. Dados Orçamento</button>
+            <button onclick="mudarAba('aba-clientes')">2. Clientes (CRUD)</button>
+            <button onclick="mudarAba('aba-orcamento-itens')">3. Itens/Serviços</button>
+            <button onclick="mudarAba('aba-produtos')">4. Produtos (CRUD)</button>
+            <button onclick="mudarAba('aba-pagamento')">5. Pagamento/Taxas</button>
+            <button onclick="mudarAba('aba-acoes-finais')">6. Ações Finais</button>
+            <button onclick="mudarAba('aba-config-empresa')">7. Config. Empresa</button>
+            <button onclick="mudarAba('aba-meus-orcamentos')">8. Meus Orçamentos</button>
+        </div>
+    </div>
+    
+    <div class="conteudo-principal">
+        <div class="painel-form">
+            <div id="tabs-content">
+                
+                <div id="aba-orcamento-dados" class="tab-content active">
+                    <h3>Dados do Orçamento <span id="orcamento-cod-display">ORC-XXXXXX</span></h3>
+                    <div class="form-group">
+                        <label for="orc-data-emissao">Data de Emissão:</label>
+                        <input type="date" id="orc-data-emissao" onchange="atualizarVisualizacao()">
+                        <label for="orc-validade">Validade (dias):</label>
+                        <input type="number" id="orc-validade" value="1" min="1" onchange="atualizarVisualizacao()">
+                        <label for="orc-prazo-entrega">Prazo de Entrega (dias úteis):</label>
+                        <input type="number" id="orc-prazo-entrega" value="30" min="1" onchange="atualizarVisualizacao()">
+                    </div>
+                    
+                    <h3>Dados do Cliente</h3>
+                    <label for="select-cliente">Selecionar Cliente Cadastrado:</label>
+                    <select id="select-cliente" onchange="carregarClienteNoOrcamento()"></select>
+                    
+                    <div class="form-group">
+                        <label for="orc-cliente-nome">Nome do Cliente/Razão Social:</label>
+                        <input type="text" id="orc-cliente-nome" oninput="atualizarVisualizacao()">
+                        
+                        <label for="orc-cliente-doc">CNPJ/CPF:</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="text" id="orc-cliente-doc" oninput="atualizarVisualizacao()" style="flex-grow: 1;">
+                            <button onclick="buscarDadosCNPJ_ORC()" class="btn-secondary" style="width: auto; padding: 10px 15px; white-space: nowrap; margin: 0;">Buscar Dados</button>
+                        </div>
+                        
+                        <label for="orc-cliente-tel">Telefone:</label>
+                        <input type="text" id="orc-cliente-tel" oninput="atualizarVisualizacao()">
+                        
+                        <label for="orc-cliente-endereco">Endereço:</label>
+                        <input type="text" id="orc-cliente-endereco" oninput="atualizarVisualizacao()">
+                        <label for="orc-cliente-cidade">Cidade/UF:</label>
+                        <input type="text" id="orc-cliente-cidade" oninput="atualizarVisualizacao()">
+                        
+                        <label for="orc-cliente-cep">CEP:</label>
+                        <div style="display: flex; gap: 5px;">
+                            <input type="text" id="orc-cliente-cep" oninput="atualizarVisualizacao()" style="flex-grow: 1;">
+                            <button onclick="buscarCep_ORC()" class="btn-secondary" style="width: auto; padding: 10px 15px; white-space: nowrap; margin: 0;">Buscar CEP</button>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <div id="aba-clientes" class="tab-content">
+                    <h3>Cadastro de Clientes</h3>
+                    <input type="hidden" id="cliente-id">
+                    <label for="cliente-nome">Nome/Razão Social:</label>
+                    <input type="text" id="cliente-nome">
+                    
+                    <label for="cliente-doc">CNPJ/CPF:</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="cliente-doc" style="flex-grow: 1;">
+                        <button onclick="buscarDadosCNPJ_CADASTRO()" class="btn-secondary" style="width: auto; padding: 10px 15px; white-space: nowrap; margin: 0;">Buscar Dados</button>
+                    </div>
+
+                    <label for="cliente-tel">Telefone:</label>
+                    <input type="text" id="cliente-tel">
+
+                    <label for="cliente-endereco">Endereço:</label>
+                    <input type="text" id="cliente-endereco">
+                    <label for="cliente-cidade">Cidade/UF:</label>
+                    <input type="text" id="cliente-cidade">
+                    
+                    <label for="cliente-cep">CEP:</label>
+                    <div style="display: flex; gap: 5px;">
+                        <input type="text" id="cliente-cep" style="flex-grow: 1;">
+                        <button onclick="buscarCep_CADASTRO()" class="btn-secondary" style="width: auto; padding: 10px 15px; white-space: nowrap; margin: 0;">Buscar CEP</button>
+                    </div>
+                    
+                    <button onclick="salvarCliente()" class="btn-success">Salvar Cliente</button>
+                    <button onclick="limparFormulario('cliente')" class="btn-secondary">Novo/Limpar</button>
+
+                    <h4 style="margin-top: 30px; border-bottom: 1px solid #333; padding-bottom: 5px;">Clientes Cadastrados</h4>
+                    <input type="text" id="busca-clientes" placeholder="Buscar Nome ou CNPJ/CPF..." oninput="renderizarClientes()">
+                    <ul id="lista-clientes" class="crud-list">
+                        </ul>
+                </div>
+                
+                <div id="aba-orcamento-itens" class="tab-content">
+                    <h3>Adicionar Item ao Orçamento</h3>
+                    <label for="select-produto-orc">Usar Produto Padrão (Opcional):</label>
+                    <select id="select-produto-orc" onchange="carregarProdutoParaItem()"></select>
+                    
+                    <div class="form-group">
+                        <input type="hidden" id="item-id">
+                        <label for="item-descricao">Descrição do Item/Serviço:</label>
+                        <input type="text" id="item-descricao">
+                        <label for="item-detalhes">Detalhes/Obs:</label>
+                        <textarea id="item-detalhes" rows="3"></textarea>
+                        
+                        <label for="item-imagem-file">Imagem de Amostra (Opcional):</label>
+                        <input type="file" id="item-imagem-file" accept="image/*" onchange="previewImagem('item-imagem-file', 'item-imagem-preview')">
+                        <img id="item-imagem-preview" class="imagem-preview" src="" style="display: none;">
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <div style="flex: 1;">
+                                <label for="item-quantidade">Quantidade:</label>
+                                <input type="number" id="item-quantidade" value="1" min="1" style="width: 100%;">
+                            </div>
+                            <div style="flex: 2;">
+                                <label for="item-valor">Valor Unitário (R$):</label>
+                                <input type="number" id="item-valor" min="0" step="0.01" style="width: 100%;">
+                            </div>
+                        </div>
+                        
+                        <button onclick="adicionarOuEditarItem()" class="btn-success" style="width: 100%; margin-top: 15px;">Adicionar ou Atualizar Item</button>
+                        <button onclick="limparFormulario('item')" class="btn-secondary" style="width: 100%;">Limpar Formulário</button>
+                    </div>
+
+                    <h4 style="margin-top: 30px; border-bottom: 1px solid #333; padding-bottom: 5px;">Itens no Orçamento</h4>
+                    <ul id="lista-itens-orcamento" class="crud-list">
+                        </ul>
+                </div>
+
+                <div id="aba-produtos" class="tab-content">
+                    <h3>Cadastro de Produtos Padrão</h3>
+                    <input type="hidden" id="produto-id">
+                    <label for="produto-descricao">Descrição:</label>
+                    <input type="text" id="produto-descricao">
+                    <label for="produto-detalhes">Detalhes:</label>
+                    <textarea id="produto-detalhes" rows="3"></textarea>
+                    <label for="produto-valor">Valor Unitário (R$):</label>
+                    <input type="number" id="produto-valor" min="0" step="0.01">
+                    
+                    <label for="produto-imagem-file">Imagem de Amostra:</label>
+                    <input type="file" id="produto-imagem-file" accept="image/*" onchange="previewImagem('produto-imagem-file', 'produto-imagem-preview')">
+                    <img id="produto-imagem-preview" class="imagem-preview" src="" style="display: none;">
+                    
+                    <button onclick="salvarProduto()" class="btn-success" style="width: 100%; margin-top: 15px;">Salvar Produto</button>
+                    <button onclick="limparFormulario('produto')" class="btn-secondary" style="width: 100%;">Novo/Limpar</button>
+
+                    <h4 style="margin-top: 30px; border-bottom: 1px solid #333; padding-bottom: 5px;">Produtos Cadastrados</h4>
+                    <input type="text" id="busca-produtos" placeholder="Buscar Produto..." oninput="renderizarProdutos()">
+                    <ul id="lista-produtos" class="crud-list">
+                        </ul>
+                </div>
+
+                <div id="aba-pagamento" class="tab-content">
+                    <h3>Configuração de Descontos/Taxas</h3>
+                    <div class="form-group">
+                        <label for="pag-desconto-vista">Desconto à Vista (%):</label>
+                        <input type="number" id="pag-desconto-vista" value="0" min="0" max="100" oninput="atualizarVisualizacao()">
+                    </div>
+
+                    <div class="form-group">
+                        <h4>Taxa e Parcelamento</h4>
+                        <label for="pag-taxa-cartao">Taxa de Cartão de Crédito (%):</label>
+                        <input type="number" id="pag-taxa-cartao" value="0" min="0" step="0.01" oninput="atualizarVisualizacao()">
+                        
+                        <label for="pag-parcelamento-max">Parcelamento Máximo (vezes):</label>
+                        <input type="number" id="pag-parcelamento-max" value="12" min="1" oninput="atualizarVisualizacao()">
+                        
+                        <label for="pag-taxa-parcela">Taxa Simples por Parcela (%):</label>
+                        <input type="number" id="pag-taxa-parcela" value="0.99" min="0" step="0.01" oninput="atualizarVisualizacao()">
+                    </div>
+                    
+                    <h3>Condição de Pagamento (Contrato)</h3>
+                    <label for="pag-forma-usada">Texto da Forma de Pagamento:</label>
+                    <textarea id="pag-forma-usada" rows="5" oninput="atualizarVisualizacao()">Forma de Pagamento:
+	PIX
+	50% de entrada no ato da assinatura (via PIX) e 50% restante no momento da entrega/instalação final (via PIX).
+	Os valores de desconto são aplicados apenas sobre o valor total dos itens descritos na proposta acima.
+	As taxas de parcelamento estão inclusas apenas nas compras realizadas com cartão de crédito, em até 12x.
+	Cartão de crédito
+	*Os serviços descritos neste orçamento só serão executados mediante pagamento total antes da instalação.
+	Vendas no cartão de crédito são válidas somente para compras a prazo (crédito)..</textarea>
+	</div>
+
+                <div id="aba-acoes-finais" class="tab-content">
+                    <h3>Ações do Orçamento</h3>
+                    <button onclick="atualizarVisualizacao()" class="btn-secondary" style="width: 100%;">🔁 Atualizar/Recalcular Orçamento</button>
+                    <button onclick="salvarOrcamento()" class="btn-success" style="width: 100%;">💾 Salvar/Atualizar Orçamento</button>
+                    <button onclick="gerarPDF()" class="btn-secondary" style="width: 100%;">🖨️ Gerar PDF/Imprimir Orçamento</button>
+                    <button onclick="gerarContrato()" class="btn-secondary" style="width: 100%;">📄 Gerar Termo/Contrato (HTML)</button>
+                    <button onclick="gerarRecibo()" class="btn-secondary" style="width: 100%; background-color: #f39c12;">💲 Gerar Recibo de Pagamento (HTML)</button>
+
+                    <h3 style="margin-top: 30px;">Exportação e Importação</h3>
+                    <button onclick="exportarXLSX()" class="btn-secondary" style="width: 100%; margin-top: 15px; background-color: #27ae60;">⬇️ Exportar Itens (XLSX)</button>
+                    <label for="import-xlsx-file" style="margin-top: 15px;">⬆️ Importar Itens (XLSX):</label>
+                    <input type="file" id="import-xlsx-file" accept=".xlsx, .xls" onchange="importarXLSX(event)">
+                    
+                    <h3 style="margin-top: 30px;">Backup e Gerenciamento de Dados</h3>
+                    <button onclick="exportarBackup()" class="btn-secondary" style="width: 100%;">⬇️ Exportar Backup (JSON)</button>
+                    <label for="import-file" style="margin-top: 15px;">⬆️ Importar Dados (JSON):</label>
+                    <input type="file" id="import-file" accept="application/json" onchange="importarBackup(event)">
+                    <button onclick="limparTodosDados()" class="btn-danger" style="width: 100%; margin-top: 15px;">❌ Limpar Todos os Dados</button>
+                </div>
+
+                <div id="aba-config-empresa" class="tab-content">
+                    <h3>Dados da Empresa</h3>
+                    <input type="hidden" id="empresa-id">
+                    <label for="empresa-nome">Nome:</label>
+                    <input type="text" id="empresa-nome" value="WORTECH" oninput="atualizarVisualizacao()">
+                    <label for="empresa-cnpj">CNPJ:</label>
+                    <input type="text" id="empresa-cnpj" value="36.966.137/0001-42" oninput="atualizarVisualizacao()">
+                    <label for="empresa-tel">Telefone:</label>
+                    <input type="text" id="empresa-tel" value="(43) 9 9999-9999" oninput="atualizarVisualizacao()">
+                    
+                    <h4 style="margin-top: 30px;">Identidade Visual</h4>
+                    
+                    <label for="empresa-logo-file">Logo (Visualização):</label>
+                    <input type="file" id="empresa-logo-file" accept="image/*" onchange="previewImagem('empresa-logo-file', 'empresa-logo-preview', true, 'logo'); salvarDadosEmpresa()">
+                    <img id="empresa-logo-preview" class="imagem-preview" src="" style="max-width: 150px; display: none;">
+                    
+                    <label for="empresa-header-file" style="margin-top: 20px;">Imagem de Fundo do Cabeçalho (Opcional):</label>
+                    <input type="file" id="empresa-header-file" accept="image/*" onchange="previewImagem('empresa-header-file', 'empresa-header-preview', true, 'header'); salvarDadosEmpresa()">
+                    <img id="empresa-header-preview" class="imagem-preview" src="" style="max-width: 150px; display: none; border-color: red;">
+                    
+                    <button onclick="salvarDadosEmpresa()" class="btn-success" style="width: 100%; margin-top: 15px;">Salvar Configurações</button>
+                </div>
+
+                <div id="aba-meus-orcamentos" class="tab-content">
+                    <h3>Orçamentos Salvos</h3>
+                    <ul id="lista-meus-orcamentos" class="orcamentos-list">
+                        </ul>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="visualizacao-orcamento" id="visualizacao-orcamento-container">
+            <div class="orcamento-box" id="orcamento-render">
+                
+                <div class="orcamento-cabecalho" id="view-orcamento-cabecalho">
+                    <div class="orcamento-logo">
+                        <img id="view-logo-empresa" src="" alt="Logo Empresa" style="max-width: 180px; display: none;">
+                    </div>
+                    <div class="orcamento-info-empresa">
+                        <h3 id="view-empresa-nome">WORTECH</h3>
+                        <p>CNPJ: <span id="view-empresa-cnpj">36.966.137/0001-42</span></p>
+                        <p>Tel: <span id="view-empresa-tel">(43) 9 9999-9999</span></p>
+                    </div>
+                </div>
+
+                <h2 class="orcamento-titulo">ORÇAMENTO DE SERVIÇOS/PRODUTOS</h2>
+
+                <div class="info-dados-cliente">
+                    <div>
+                        <strong>ORÇAMENTO:</strong> <span id="view-orc-codigo">ORC-XXXXXX</span><br>
+                        <strong>EMISSÃO:</strong> <span id="view-orc-data-emissao">--/--/----</span><br>
+                        <strong>VALIDADE:</strong> <span id="view-orc-validade">1</span> dia(s)<br>
+                        <strong>PRAZO ENTREGA:</strong> <span id="view-orc-prazo-entrega">30</span> dias úteis
+                    </div>
+                    <div style="text-align: right;">
+                        <strong>CLIENTE:</strong> <span id="view-cliente-nome">Nome do Cliente Aqui</span><br>
+                        <strong>DOC:</strong> <span id="view-cliente-doc">00.000.000/0000-00</span><br>
+                        <strong>TEL:</strong> <span id="view-cliente-tel">(99) 9 9999-9999</span><br>
+                        <strong>ENDEREÇO:</strong> <span id="view-cliente-endereco">Endereço Completo</span>, <span id="view-cliente-cidade">Londrina/PR</span>, CEP: <span id="view-cliente-cep">86015-050</span>
+                    </div>
+                </div>
+                
+                <table class="tabela-itens">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">Img</th>
+                            <th>Descrição / Detalhes</th>
+                            <th style="width: 60px;">Qtd</th>
+                            <th style="width: 100px;">V. Unit.</th>
+                            <th style="width: 100px;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="view-lista-itens">
+                        <tr><td colspan="5" style="text-align: center; padding: 20px 0;">Nenhum item adicionado.</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="orcamento-rodape">
+                    <div class="calculos-finais">
+                        <div>
+                            <span>Subtotal Itens:</span> 
+                            <span id="calc-subtotal">R$ 0,00</span>
+                        </div>
+                        
+                        <div class="total-a-vista" style="border-top: 2px dashed #666; padding-top: 15px; margin-top: 10px; font-weight: 700;">
+                            <span style="color: var(--cor-principal);">VALOR À VISTA (PIX/DINHEIRO):</span>
+                            <span id="calc-total-vista" style="font-size: 1.1em;">R$ 0,00</span>
+                        </div>
+                        <div style="font-size: 0.9em; padding-bottom: 0; border-bottom: none;">
+                            <span>Desconto Aplicado (<span id="view-desc-perc">0</span>%):</span> 
+                            <span id="calc-desconto">R$ 0,00</span>
+                        </div>
+                        
+                        <div class="total-a-prazo" style="border-top: 2px dashed #666; padding-top: 15px; margin-top: 10px; font-weight: 700;">
+                            <span style="color: var(--cor-principal);">VALOR A PRAZO (CARTÃO):</span>
+                            <span id="calc-total-prazo" style="font-size: 1.1em;">R$ 0,00</span>
+                        </div>
+                        <div style="font-size: 0.9em; padding-bottom: 0; border-bottom: none;">
+                            <span>Taxa de Cartão/Juros Inclusos:</span> 
+                            <span id="calc-taxa-cartao">R$ 0,00</span>
+                        </div>
+                        <div class="total-geral">
+                            <span style="font-size: 1em; font-weight: 400; color: var(--cor-texto-claro);">TOTAL PARCELADO (<span id="view-max-parcelas">12</span>x):</span> 
+                            <span id="calc-parcela-maxima" style="font-size: 1.5em; color: var(--cor-principal);">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px; font-size: 0.9em; border-top: 1px solid var(--cor-borda); padding-top: 15px; background-color: #1a1a1a; padding: 15px; border-radius: 4px;">
+                    <strong style="color: #f44336; text-transform: uppercase;">Formas de Pagamento:</strong><br>
+                    <span id="view-forma-pagamento" style="color: #f44336;">S 50% de entrada no ato da assinatura (via PIX) e 50% restante no momento da entrega/instalação final (via boleto).</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+    // ######################################################################################
+    // 3. RECURSOS TÉCNICOS E VARIÁVEIS GLOBAIS
+    // ######################################################################################
+
+    // Simulação do data.js usando localStorage
+    let clientesSalvos = JSON.parse(localStorage.getItem('clientesSalvos')) || [];
+    let produtosSalvos = JSON.parse(localStorage.getItem('produtosSalvos')) || [];
+    let orcamentosSalvos = JSON.parse(localStorage.getItem('orcamentosSalvos')) || [];
+    let dadosEmpresa = JSON.parse(localStorage.getItem('dadosEmpresa')) || {
+        nome: "WORTECH",
+        cnpj: "36.966.137/0001-42",
+        tel: "(43) 9 9999-9999",
+        logo: "",
+        headerImg: "" // NOVO CAMPO: Imagem de fundo do cabeçalho
+    };
+    
+    let idOrcamentoEdicao = null;
+
+    // Inclui 'tel' no objeto cliente
+    let orcamentoAtual = {
+        id: gerarCodigo('ORC'),
+        dataEmissao: new Date().toISOString().split('T')[0],
+        validadeDias: 1,
+        prazoEntregaDias: 30,
+        cliente: { 
+            nome: "Nome do Cliente Aqui", 
+            doc: "00.000.000/0000-00", 
+            tel: "(99) 9 9999-9999", 
+            endereco: "Endereço Completo", 
+            cidade: "Londrina/PR", 
+            cep: "86015-050" 
+        },
+        itens: [],
+        pagamento: {
+            descontoVista: 0,
+            taxaCartao: 0,
+            parcelamentoMax: 12,
+            taxaParcela: 0.99,
+            formaUsada: `Forma de Pagamento:
+	PIX
+	50% de entrada no ato da assinatura (via PIX) e 50% restante no momento da entrega/instalação final (via PIX).
+	Os valores de desconto são aplicados apenas sobre o valor total dos itens descritos na proposta acima.
+	As taxas de parcelamento estão inclusas apenas nas compras realizadas com cartão de crédito, em até 12x.
+	Cartão de crédito
+	*Os serviços descritos neste orçamento só serão executados mediante pagamento total antes da instalação.
+	Vendas no cartão de crédito são válidas somente para compras a prazo (crédito)..`
+        }
+    };
+
+    // Função para salvar dados no localStorage
+    function salvarLocal(chave, dados) {
+        localStorage.setItem(chave, JSON.stringify(dados));
+    }
+
+    // Função para gerar códigos únicos simples
+    function gerarCodigo(prefixo) {
+        return `${prefixo}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    }
+
+    // Função para formatar números para moeda brasileira
+    function formatarMoeda(valor) {
+        return (valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Função para converter um número em seu valor por extenso (simples)
+    function valorPorExtenso(n) {
+        const unidades = ["", "um", "dois", "três", "quatro", "cinco", "seis", "sete", "oito", "nove"];
+        const especiais = ["dez", "onze", "doze", "treze", "catorze", "quinze", "dezesseis", "dezessete", "dezoito", "dezenove"];
+        const dezenas = ["", "", "vinte", "trinta", "quarenta", "cinquenta", "sessenta", "setenta", "oitenta", "noventa"];
+        const centenas = ["", "cento", "duzentos", "trezentos", "quatrocentos", "quinhentos", "seiscentos", "setecentos", "oitocentos", "novecentos"];
+
+        if (n === 0) return "zero reais";
+
+        const valorAbsoluto = Math.abs(n);
+        const valorInt = Math.floor(valorAbsoluto);
+        const valorDec = Math.round((valorAbsoluto - valorInt) * 100);
+
+        function converterGrupo(num) {
+            let str = "";
+            let c = Math.floor(num / 100);
+            let d = Math.floor((num % 100) / 10);
+            let u = num % 10;
+
+            if (c > 0) {
+                if (num === 100) str += "cem";
+                else str += centenas[c];
+            }
+
+            if (d > 1) {
+                if (str.length > 0) str += " e ";
+                str += dezenas[d];
+                if (u > 0) str += " e " + unidades[u];
+            } else if (d === 1) {
+                if (str.length > 0) str += " e ";
+                str += especiais[u];
+            } else if (u > 0) {
+                if (str.length > 0) str += " e ";
+                str += unidades[u];
+            }
+
+            return str;
+        }
+
+        let extenso = "";
+        let nReais = valorInt;
+        let nMil = Math.floor(nReais / 1000);
+        let nUni = nReais % 1000;
+
+        if (nMil > 0) {
+            if (nMil === 1) extenso += "mil";
+            else extenso += converterGrupo(nMil) + " mil";
+        }
+
+        if (nUni > 0) {
+            if (extenso.length > 0) extenso += " ";
+            extenso += converterGrupo(nUni);
+        }
+
+        extenso = extenso.trim().replace(/\s+/g, ' '); // Limpa espaços múltiplos
+
+        let resultado = "";
+        if (extenso.length > 0) {
+            resultado = extenso + (valorInt === 1 ? " real" : " reais");
+        } else {
+            resultado = "zero reais";
+        }
+
+        // Centavos
+        if (valorDec > 0) {
+            const centavosExtenso = converterGrupo(valorDec);
+            resultado += " e " + centavosExtenso + (valorDec === 1 ? " centavo" : " centavos");
+        }
+
+        return (n < 0 ? 'menos ' : '') + resultado.charAt(0).toUpperCase() + resultado.slice(1);
+    }
+
+    // Função para carregar imagem de arquivo em Base64
+    function previewImagem(fileInputId, imgPreviewId, saveOnLoad = false, type = 'item') {
+        const fileInput = document.getElementById(fileInputId);
+        const preview = document.getElementById(imgPreviewId);
+        const file = fileInput.files[0];
+
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+
+                if (saveOnLoad) {
+                    if (type === 'logo') {
+                        dadosEmpresa.logo = e.target.result;
+                    } else if (type === 'header') {
+                        dadosEmpresa.headerImg = e.target.result;
+                    }
+                }
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = '';
+            preview.style.display = 'none';
+        }
+    }
+
+    // Inicialização ao carregar o DOM
+    document.addEventListener('DOMContentLoaded', () => {
+        // Define a data de emissão para hoje
+        document.getElementById('orc-data-emissao').value = new Date().toISOString().split('T')[0];
+        carregarConfiguracaoEmpresa();
+        carregarOrcamento(orcamentoAtual); // Carrega o orçamento inicial (ou um novo)
+        renderizarClientes();
+        renderizarProdutos();
+        renderizarMeusOrcamentos();
+        // Garante que o estado visual inicial está correto
+        atualizarVisualizacao();
+    });
+
+    // ######################################################################################
+    // 1. ESTRUTURA GERAL - Controles de Abas
+    // ######################################################################################
+
+    function mudarAba(abaId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tabs-nav button').forEach(el => el.classList.remove('active'));
+        document.getElementById(abaId).classList.add('active');
+        document.querySelector(`.tabs-nav button[onclick="mudarAba('${abaId}')"]`).classList.add('active');
+
+        // Ações específicas ao abrir abas
+        if (abaId === 'aba-clientes') {
+            renderizarClientes();
+        } else if (abaId === 'aba-produtos') {
+            renderizarProdutos();
+        } else if (abaId === 'aba-meus-orcamentos') {
+            renderizarMeusOrcamentos();
+        }
+    }
+
+    // ######################################################################################
+    // 7. CONFIG EMPRESA
+    // ######################################################################################
+
+    function carregarConfiguracaoEmpresa() {
+        document.getElementById('empresa-nome').value = dadosEmpresa.nome;
+        document.getElementById('empresa-cnpj').value = dadosEmpresa.cnpj;
+        document.getElementById('empresa-tel').value = dadosEmpresa.tel;
+
+        // Carrega Logo
+        const logoPreview = document.getElementById('empresa-logo-preview');
+        const viewLogo = document.getElementById('view-logo-empresa');
+        if (dadosEmpresa.logo) {
+            logoPreview.src = dadosEmpresa.logo;
+            logoPreview.style.display = 'block';
+            viewLogo.src = dadosEmpresa.logo;
+            viewLogo.style.display = 'block';
+        } else {
+            logoPreview.style.display = 'none';
+            viewLogo.style.display = 'none';
+        }
+
+        // Carrega Imagem de Fundo do Cabeçalho
+        const headerPreview = document.getElementById('empresa-header-preview');
+        const cabecalho = document.getElementById('view-orcamento-cabecalho');
+        if (dadosEmpresa.headerImg) {
+            headerPreview.src = dadosEmpresa.headerImg;
+            headerPreview.style.display = 'block';
+            cabecalho.style.backgroundImage = `url('${dadosEmpresa.headerImg}')`;
+        } else {
+            headerPreview.style.display = 'none';
+            cabecalho.style.backgroundImage = 'none';
+        }
+    }
+
+    function salvarDadosEmpresa() {
+        dadosEmpresa.nome = document.getElementById('empresa-nome').value;
+        dadosEmpresa.cnpj = document.getElementById('empresa-cnpj').value;
+        dadosEmpresa.tel = document.getElementById('empresa-tel').value;
+        // Logo e HeaderImg são salvos dentro da função previewImagem (se saveOnLoad for true)
+        
+        salvarLocal('dadosEmpresa', dadosEmpresa);
+        carregarConfiguracaoEmpresa(); // Recarrega para atualizar visualização
+        atualizarVisualizacao(); // Atualiza a visualização do orçamento
+        alert('Configurações da Empresa salvas com sucesso!');
+    }
+
+    // ######################################################################################
+    // 2. BUSCA DE DADOS (CNPJ e CEP)
+    // ######################################################################################
+
+    /**
+     * Busca dados de CNPJ na BrasilAPI e preenche os campos do formulário.
+     * @param {string} docInputId ID do input do CNPJ/CPF.
+     * @param {string} nomeInputId ID do input do Nome/Razão Social.
+     * @param {string} telInputId ID do input do Telefone.
+     * @param {string} enderecoInputId ID do input do Endereço.
+     * @param {string} cidadeInputId ID do input da Cidade/UF.
+     * @param {string} cepInputId ID do input do CEP.
+     * @param {boolean} isOrcamento Indica se é para o formulário de Orçamento (true) ou Cadastro (false).
+     */
+    async function buscarCNPJ(docInputId, nomeInputId, telInputId, enderecoInputId, cidadeInputId, cepInputId, isOrcamento) {
+        const docInput = document.getElementById(docInputId);
+        const cnpj = docInput.value.replace(/\D/g, ''); // Remove todos os não-dígitos
+
+        if (cnpj.length !== 14) {
+            alert('Por favor, digite um CNPJ válido com 14 dígitos (somente números).');
+            return;
+        }
+
+        // Seleciona o botão ao lado do input para manipular o estado de carregamento
+        const button = docInput.nextElementSibling;
+        const originalText = button.textContent;
+        button.textContent = 'Buscando...';
+        button.disabled = true;
+
+        try {
+            // Usando BrasilAPI (fonte pública para dados CNPJ)
+            const url = `https://brasilapi.com.br/api/cnpj/v1/${cnpj}`;
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.status === 200 && data.razao_social) {
+                // 1. Razão Social
+                document.getElementById(nomeInputId).value = data.razao_social;
+                // 2. Telefone (Tenta buscar telefone principal)
+                if (data.ddd_telefone_1) {
+                    document.getElementById(telInputId).value = `(${data.ddd_telefone_1}) ${data.telefone_1}`;
+                } else if (data.ddd_telefone_2) {
+                    document.getElementById(telInputId).value = `(${data.ddd_telefone_2}) ${data.telefone_2}`;
+                }
+                // 3. Endereço Completo
+                const endereco = `${data.tipo_logradouro} ${data.logradouro}, ${data.numero || 'S/N'}${data.complemento ? ' - ' + data.complemento : ''}`;
+                document.getElementById(enderecoInputId).value = endereco;
+                // 4. Cidade/UF
+                document.getElementById(cidadeInputId).value = `${data.municipio}/${data.uf}`;
+                // 5. CEP (A API CNPJ também fornece o CEP, então preenchemos)
+                document.getElementById(cepInputId).value = data.cep.replace(/^(\d{5})(\d{3})$/, '$1-$2'); // Formata 86015050 para 86015-050
+                
+                if (isOrcamento) {
+                    atualizarVisualizacao();
+                } else {
+                    alert('Dados carregados no formulário de cadastro de cliente.');
+                }
+            } else if (data.message) {
+                 alert(`Erro na busca CNPJ: ${data.message}`);
+            } else {
+                 alert('CNPJ não encontrado ou erro desconhecido.');
+            }
+        } catch (error) {
+            console.error('Erro na requisição CNPJ:', error);
+            alert('Erro na comunicação com o servidor de busca de CNPJ. Tente novamente.');
+        } finally {
+            button.textContent = originalText;
+            button.disabled = false;
+        }
+    }
+
+    /**
+     * Busca dados de CEP na ViaCEP e preenche os campos de endereço/cidade.
+     * @param {string} cepInputId ID do input do CEP.
+     * @param {string} enderecoInputId ID do input do Endereço.
+     * @param {string} cidadeInputId ID do input da Cidade/UF.
+     * @param {boolean} isOrcamento Indica se é para o formulário de Orçamento (true) ou Cadastro (false).
+     */
+    async function buscarCEP(cepInputId, enderecoInputId, cidadeInputId, isOrcamento) {
+        const cepInput = document.getElementById(cepInputId);
+        const cep = cepInput.value.replace(/\D/g, ''); // Remove todos os não-dígitos
+        if (cep.length !== 8) {
+            alert('Por favor, digite um CEP válido com 8 dígitos (somente números).');
+            return;
+        }
+
+        // Seleciona o botão ao lado do input para manipular o estado de carregamento
+        const button = cepInput.nextElementSibling;
+        const originalText = button.textContent;
+        button.textContent = 'Buscando...';
+        button.disabled = true;
+
+        try {
+            // Usando ViaCEP
+            const url = `https://viacep.com.br/ws/${cep}/json/`;
+            const response = await fetch(url);
+            const data = await response.json();
+
+            if (response.status === 200 && !data.erro) {
+                document.getElementById(enderecoInputId).value = `${data.logradouro}, ${data.bairro || 'S/B'}`;
+                document.getElementById(cidadeInputId).value = `${data.localidade}/${data.uf}`;
+
+                if (isOrcamento) {
+                    atualizarVisualizacao();
+                } else {
+                    alert('Endereço carregado no formulário de cadastro de cliente.');
+                }
+            } else {
+                alert('CEP não encontrado ou inválido.');
+            }
+        } catch (error) {
+            console.error('Erro na requisição CEP:', error);
+            alert('Erro na comunicação com o servidor de busca de CEP. Tente novamente.');
+        } finally {
+            button.textContent = originalText;
+            button.disabled = false;
+        }
+    }
+
+    function buscarDadosCNPJ_ORC() {
+        buscarCNPJ('orc-cliente-doc', 'orc-cliente-nome', 'orc-cliente-tel', 'orc-cliente-endereco', 'orc-cliente-cidade', 'orc-cliente-cep', true);
+    }
+    function buscarCep_ORC() {
+        buscarCEP('orc-cliente-cep', 'orc-cliente-endereco', 'orc-cliente-cidade', true);
+    }
+    function buscarDadosCNPJ_CADASTRO() {
+        buscarCNPJ('cliente-doc', 'cliente-nome', 'cliente-tel', 'cliente-endereco', 'cliente-cidade', 'cliente-cep', false);
+    }
+    function buscarCep_CADASTRO() {
+        buscarCEP('cliente-cep', 'cliente-endereco', 'cliente-cidade', false);
+    }
+    // --- FIM FUNÇÕES DE BUSCA ---
+
+    // --- CRUD CLIENTES ---
+
+    function salvarCliente() {
+        const id = document.getElementById('cliente-id').value;
+        const nome = document.getElementById('cliente-nome').value;
+        const doc = document.getElementById('cliente-doc').value;
+        const tel = document.getElementById('cliente-tel').value;
+        const endereco = document.getElementById('cliente-endereco').value;
+        const cidade = document.getElementById('cliente-cidade').value;
+        const cep = document.getElementById('cliente-cep').value;
+
+        if (!nome || !doc) {
+            alert('Nome/Razão Social e CNPJ/CPF são obrigatórios.');
+            return;
+        }
+
+        let cliente = { nome, doc, tel, endereco, cidade, cep };
+
+        if (id) {
+            cliente.id = id;
+            const index = clientesSalvos.findIndex(c => c.id === id);
+            if (index !== -1) {
+                clientesSalvos[index] = cliente;
+            }
+        } else {
+            cliente.id = gerarCodigo('CLI');
+            clientesSalvos.push(cliente);
+        }
+
+        salvarLocal('clientesSalvos', clientesSalvos);
+        limparFormulario('cliente');
+        renderizarClientes();
+        alert('Cliente salvo com sucesso!');
+    }
+
+    function carregarCliente(id) {
+        const cliente = clientesSalvos.find(c => c.id === id);
+        if (cliente) {
+            document.getElementById('cliente-id').value = cliente.id;
+            document.getElementById('cliente-nome').value = cliente.nome;
+            document.getElementById('cliente-doc').value = cliente.doc;
+            document.getElementById('cliente-tel').value = cliente.tel;
+            document.getElementById('cliente-endereco').value = cliente.endereco;
+            document.getElementById('cliente-cidade').value = cliente.cidade;
+            document.getElementById('cliente-cep').value = cliente.cep;
+            window.scrollTo(0, 0); // Rola para o topo do formulário
+        }
+    }
+
+    function deletarCliente(id) {
+        if (confirm('Tem certeza que deseja deletar este cliente?')) {
+            clientesSalvos = clientesSalvos.filter(c => c.id !== id);
+            salvarLocal('clientesSalvos', clientesSalvos);
+            renderizarClientes();
+            limparFormulario('cliente');
+        }
+    }
+
+    function renderizarClientes() {
+        const lista = document.getElementById('lista-clientes');
+        lista.innerHTML = '';
+        const termoBusca = document.getElementById('busca-clientes').value.toLowerCase();
+
+        const clientesFiltrados = clientesSalvos.filter(c => 
+            c.nome.toLowerCase().includes(termoBusca) || c.doc.includes(termoBusca)
+        );
+
+        clientesFiltrados.forEach(cliente => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div>
+                    <strong>${cliente.nome}</strong><br>
+                    <small>CNPJ/CPF: ${cliente.doc}</small>
+                </div>
+                <div>
+                    <button onclick="carregarCliente('${cliente.id}'); mudarAba('aba-clientes')" class="btn-secondary">Editar</button>
+                    <button onclick="deletarCliente('${cliente.id}')" class="btn-danger">Excluir</button>
+                </div>
+            `;
+            lista.appendChild(li);
+        });
+        carregarSelectClientes();
+    }
+
+    function carregarSelectClientes() {
+        const select = document.getElementById('select-cliente');
+        select.innerHTML = '<option value="">-- Selecione um Cliente --</option>';
+        clientesSalvos.forEach(cliente => {
+            const option = document.createElement('option');
+            option.value = cliente.id;
+            option.textContent = `${cliente.nome} (${cliente.doc})`;
+            select.appendChild(option);
+        });
+    }
+
+    function carregarClienteNoOrcamento() {
+        const clienteId = document.getElementById('select-cliente').value;
+        const cliente = clientesSalvos.find(c => c.id === clienteId);
+
+        if (cliente) {
+            document.getElementById('orc-cliente-nome').value = cliente.nome;
+            document.getElementById('orc-cliente-doc').value = cliente.doc;
+            document.getElementById('orc-cliente-tel').value = cliente.tel;
+            document.getElementById('orc-cliente-endereco').value = cliente.endereco;
+            document.getElementById('orc-cliente-cidade').value = cliente.cidade;
+            document.getElementById('orc-cliente-cep').value = cliente.cep;
+            atualizarVisualizacao();
+        }
+    }
+
+    // --- FIM CRUD CLIENTES ---
+
+    // --- CRUD PRODUTOS ---
+
+    function salvarProduto() {
+        const id = document.getElementById('produto-id').value;
+        const descricao = document.getElementById('produto-descricao').value;
+        const detalhes = document.getElementById('produto-detalhes').value;
+        const valor = parseFloat(document.getElementById('produto-valor').value);
+        const imagemFile = document.getElementById('produto-imagem-file').files[0];
+        let imagemBase64 = '';
+
+        if (!descricao || isNaN(valor)) {
+            alert('Descrição e Valor são obrigatórios.');
+            return;
+        }
+
+        const produtoObj = { id, descricao, detalhes, valor, imagem: '' };
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            produtoObj.imagem = e.target.result;
+
+            if (id) {
+                const index = produtosSalvos.findIndex(p => p.id === id);
+                if (index !== -1) {
+                    produtosSalvos[index] = produtoObj;
+                }
+            } else {
+                produtoObj.id = gerarCodigo('PROD');
+                produtosSalvos.push(produtoObj);
+            }
+
+            salvarLocal('produtosSalvos', produtosSalvos);
+            limparFormulario('produto');
+            renderizarProdutos();
+            carregarSelectProdutos();
+            alert('Produto salvo com sucesso!');
+        };
+
+        if (imagemFile) {
+            reader.readAsDataURL(imagemFile);
+        } else {
+            // Se não houver arquivo, verifica se já existe uma imagem (em caso de edição)
+            const produtoExistente = produtosSalvos.find(p => p.id === id);
+            if (produtoExistente) {
+                produtoObj.imagem = produtoExistente.imagem;
+            }
+            reader.onload(); // Chama o callback manualmente se não houver arquivo novo
+        }
+    }
+
+    function carregarProduto(id) {
+        const produto = produtosSalvos.find(p => p.id === id);
+        if (produto) {
+            document.getElementById('produto-id').value = produto.id;
+            document.getElementById('produto-descricao').value = produto.descricao;
+            document.getElementById('produto-detalhes').value = produto.detalhes;
+            document.getElementById('produto-valor').value = produto.valor;
+            
+            const preview = document.getElementById('produto-imagem-preview');
+            if (produto.imagem) {
+                preview.src = produto.imagem;
+                preview.style.display = 'block';
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+            window.scrollTo(0, 0); // Rola para o topo do formulário
+        }
+    }
+
+    function deletarProduto(id) {
+        if (confirm('Tem certeza que deseja deletar este produto?')) {
+            produtosSalvos = produtosSalvos.filter(p => p.id !== id);
+            salvarLocal('produtosSalvos', produtosSalvos);
+            renderizarProdutos();
+            carregarSelectProdutos();
+            limparFormulario('produto');
+        }
+    }
+
+    function renderizarProdutos() {
+        const lista = document.getElementById('lista-produtos');
+        lista.innerHTML = '';
+        const termoBusca = document.getElementById('busca-produtos').value.toLowerCase();
+
+        const produtosFiltrados = produtosSalvos.filter(p => 
+            p.descricao.toLowerCase().includes(termoBusca)
+        );
+
+        produtosFiltrados.forEach(produto => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div>
+                    <strong>${produto.descricao}</strong><br>
+                    <small>Valor: ${formatarMoeda(produto.valor)}</small>
+                </div>
+                <div>
+                    <button onclick="carregarProduto('${produto.id}'); mudarAba('aba-produtos')" class="btn-secondary">Editar</button>
+                    <button onclick="deletarProduto('${produto.id}')" class="btn-danger">Excluir</button>
+                </div>
+            `;
+            lista.appendChild(li);
+        });
+        carregarSelectProdutos();
+    }
+
+    function carregarSelectProdutos() {
+        const select = document.getElementById('select-produto-orc');
+        select.innerHTML = '<option value="">-- Item Customizado --</option>';
+        produtosSalvos.forEach(produto => {
+            const option = document.createElement('option');
+            option.value = produto.id;
+            option.textContent = `${produto.descricao} (${formatarMoeda(produto.valor)})`;
+            select.appendChild(option);
+        });
+    }
+
+    function carregarProdutoParaItem() {
+        const produtoId = document.getElementById('select-produto-orc').value;
+        const produto = produtosSalvos.find(p => p.id === produtoId);
+
+        if (produto) {
+            document.getElementById('item-descricao').value = produto.descricao;
+            document.getElementById('item-detalhes').value = produto.detalhes;
+            document.getElementById('item-valor').value = produto.valor;
+            document.getElementById('item-quantidade').value = 1;
+
+            // Limpa o campo de imagem para que a imagem do produto seja mantida caso não suba uma nova
+            document.getElementById('item-imagem-file').value = '';
+            
+            const preview = document.getElementById('item-imagem-preview');
+            if (produto.imagem) {
+                preview.src = produto.imagem;
+                preview.style.display = 'block';
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+        } else {
+            limparFormulario('item');
+        }
+    }
+
+    // --- FIM CRUD PRODUTOS ---
+
+    // --- ORÇAMENTO (ITENS) ---
+
+    function adicionarOuEditarItem() {
+        const id = document.getElementById('item-id').value;
+        const descricao = document.getElementById('item-descricao').value;
+        const detalhes = document.getElementById('item-detalhes').value;
+        const quantidade = parseFloat(document.getElementById('item-quantidade').value || 0);
+        const valor = parseFloat(document.getElementById('item-valor').value || 0);
+        const imagemFile = document.getElementById('item-imagem-file').files[0];
+
+        if (!descricao || quantidade <= 0 || valor < 0) {
+            alert('Descrição, Quantidade e Valor Unitário válidos são obrigatórios.');
+            return;
+        }
+
+        const itemObj = { id, descricao, detalhes, quantidade, valor, imagem: '' };
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            itemObj.imagem = e.target.result;
+
+            if (id) {
+                // Edição
+                const index = orcamentoAtual.itens.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    orcamentoAtual.itens[index] = itemObj;
+                }
+            } else {
+                // Adição
+                itemObj.id = gerarCodigo('ITEM');
+                orcamentoAtual.itens.push(itemObj);
+            }
+
+            limparFormulario('item');
+            renderizarItensOrcamento();
+            atualizarVisualizacao();
+        };
+
+        if (imagemFile) {
+            reader.readAsDataURL(imagemFile);
+        } else {
+            // Se não subiu nova imagem, tenta pegar a imagem existente se for edição ou do produto
+            let imagemExistente = '';
+            if (id) {
+                const itemExistente = orcamentoAtual.itens.find(i => i.id === id);
+                if (itemExistente) imagemExistente = itemExistente.imagem;
+            } else {
+                // Se o item veio de um produto padrão, usa a imagem do preview
+                const produtoId = document.getElementById('select-produto-orc').value;
+                const produto = produtosSalvos.find(p => p.id === produtoId);
+                if (produto) imagemExistente = produto.imagem;
+            }
+            itemObj.imagem = imagemExistente;
+            reader.onload();
+        }
+    }
+
+    function carregarItemParaEdicao(id) {
+        const item = orcamentoAtual.itens.find(i => i.id === id);
+        if (item) {
+            document.getElementById('item-id').value = item.id;
+            document.getElementById('item-descricao').value = item.descricao;
+            document.getElementById('item-detalhes').value = item.detalhes;
+            document.getElementById('item-quantidade').value = item.quantidade;
+            document.getElementById('item-valor').value = item.valor;
+
+            const preview = document.getElementById('item-imagem-preview');
+            if (item.imagem) {
+                preview.src = item.imagem;
+                preview.style.display = 'block';
+            } else {
+                preview.src = '';
+                preview.style.display = 'none';
+            }
+            document.getElementById('select-produto-orc').value = ''; // Limpa a seleção de produto
+        }
+    }
+
+    function deletarItem(id) {
+        if (confirm('Tem certeza que deseja remover este item do orçamento?')) {
+            orcamentoAtual.itens = orcamentoAtual.itens.filter(i => i.id !== id);
+            renderizarItensOrcamento();
+            atualizarVisualizacao();
+        }
+    }
+
+    function renderizarItensOrcamento() {
+        const listaPainel = document.getElementById('lista-itens-orcamento');
+        listaPainel.innerHTML = '';
+
+        orcamentoAtual.itens.forEach(item => {
+            const li = document.createElement('li');
+            const subtotal = item.quantidade * item.valor;
+            li.innerHTML = `
+                <div>
+                    <strong>${item.descricao}</strong> (${item.quantidade} x ${formatarMoeda(item.valor)})<br>
+                    <small>Total: ${formatarMoeda(subtotal)}</small>
+                </div>
+                <div>
+                    <button onclick="carregarItemParaEdicao('${item.id}');" class="btn-secondary">Editar</button>
+                    <button onclick="deletarItem('${item.id}')" class="btn-danger">Remover</button>
+                </div>
+            `;
+            listaPainel.appendChild(li);
+        });
+
+        const tabelaCorpo = document.getElementById('view-lista-itens');
+        tabelaCorpo.innerHTML = '';
+        if (orcamentoAtual.itens.length === 0) {
+            tabelaCorpo.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px 0;">Nenhum item adicionado.</td></tr>';
+            return;
+        }
+
+        orcamentoAtual.itens.forEach(item => {
+            const subtotal = item.quantidade * item.valor;
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>
+                    ${item.imagem ? `<img src="${item.imagem}" class="item-imagem" alt="Item">` : '-'}
+                </td>
+                <td>
+                    <strong>${item.descricao}</strong><br>
+                    <small>${item.detalhes}</small>
+                </td>
+                <td>${item.quantidade}</td>
+                <td>${formatarMoeda(item.valor)}</td>
+                <td><strong>${formatarMoeda(subtotal)}</strong></td>
+            `;
+            tabelaCorpo.appendChild(row);
+        });
+    }
+
+    // --- ORÇAMENTO (DADOS E VISUALIZAÇÃO) ---
+
+    function carregarOrcamento(orcamento) {
+        orcamentoAtual = orcamento;
+
+        // 1. DADOS DO ORÇAMENTO
+        document.getElementById('orcamento-cod-display').textContent = orcamento.id;
+        document.getElementById('orc-data-emissao').value = orcamento.dataEmissao;
+        document.getElementById('orc-validade').value = orcamento.validadeDias;
+        document.getElementById('orc-prazo-entrega').value = orcamento.prazoEntregaDias;
+
+        // 2. DADOS DO CLIENTE
+        document.getElementById('orc-cliente-nome').value = orcamento.cliente.nome;
+        document.getElementById('orc-cliente-doc').value = orcamento.cliente.doc;
+        document.getElementById('orc-cliente-tel').value = orcamento.cliente.tel;
+        document.getElementById('orc-cliente-endereco').value = orcamento.cliente.endereco;
+        document.getElementById('orc-cliente-cidade').value = orcamento.cliente.cidade;
+        document.getElementById('orc-cliente-cep').value = orcamento.cliente.cep;
+
+        // 3. PAGAMENTO
+        document.getElementById('pag-desconto-vista').value = orcamento.pagamento.descontoVista;
+        document.getElementById('pag-taxa-cartao').value = orcamento.pagamento.taxaCartao;
+        document.getElementById('pag-parcelamento-max').value = orcamento.pagamento.parcelamentoMax;
+        document.getElementById('pag-taxa-parcela').value = orcamento.pagamento.taxaParcela;
+        document.getElementById('pag-forma-usada').value = orcamento.pagamento.formaUsada;
+
+        // 4. ITENS
+        renderizarItensOrcamento();
+
+        // 5. ATUALIZAÇÃO FINAL
+        atualizarVisualizacao();
+    }
+
+    function atualizarVisualizacao() {
+        // 1. Coleta os dados do Form e salva no orcamentoAtual
+        orcamentoAtual.dataEmissao = document.getElementById('orc-data-emissao').value;
+        orcamentoAtual.validadeDias = parseInt(document.getElementById('orc-validade').value) || 0;
+        orcamentoAtual.prazoEntregaDias = parseInt(document.getElementById('orc-prazo-entrega').value) || 0;
+        
+        orcamentoAtual.cliente.nome = document.getElementById('orc-cliente-nome').value;
+        orcamentoAtual.cliente.doc = document.getElementById('orc-cliente-doc').value;
+        orcamentoAtual.cliente.tel = document.getElementById('orc-cliente-tel').value;
+        orcamentoAtual.cliente.endereco = document.getElementById('orc-cliente-endereco').value;
+        orcamentoAtual.cliente.cidade = document.getElementById('orc-cliente-cidade').value;
+        orcamentoAtual.cliente.cep = document.getElementById('orc-cliente-cep').value;
+
+        orcamentoAtual.pagamento.descontoVista = parseFloat(document.getElementById('pag-desconto-vista').value) || 0;
+        orcamentoAtual.pagamento.taxaCartao = parseFloat(document.getElementById('pag-taxa-cartao').value) || 0;
+        orcamentoAtual.pagamento.parcelamentoMax = parseInt(document.getElementById('pag-parcelamento-max').value) || 1;
+        orcamentoAtual.pagamento.taxaParcela = parseFloat(document.getElementById('pag-taxa-parcela').value) || 0;
+        orcamentoAtual.pagamento.formaUsada = document.getElementById('pag-forma-usada').value;
+
+        // 2. Atualiza a visualização do Cabeçalho e Dados da Empresa
+        document.getElementById('view-empresa-nome').textContent = dadosEmpresa.nome;
+        document.getElementById('view-empresa-cnpj').textContent = dadosEmpresa.cnpj;
+        document.getElementById('view-empresa-tel').textContent = dadosEmpresa.tel;
+
+        // 3. Atualiza a visualização dos Dados do Orçamento e Cliente
+        document.getElementById('view-orc-codigo').textContent = orcamentoAtual.id;
+        document.getElementById('view-orc-data-emissao').textContent = orcamentoAtual.dataEmissao ? new Date(orcamentoAtual.dataEmissao).toLocaleDateString('pt-BR') : '--/--/----';
+        document.getElementById('view-orc-validade').textContent = orcamentoAtual.validadeDias;
+        document.getElementById('view-orc-prazo-entrega').textContent = orcamentoAtual.prazoEntregaDias;
+
+        document.getElementById('view-cliente-nome').textContent = orcamentoAtual.cliente.nome;
+        document.getElementById('view-cliente-doc').textContent = orcamentoAtual.cliente.doc;
+        document.getElementById('view-cliente-tel').textContent = orcamentoAtual.cliente.tel;
+        document.getElementById('view-cliente-endereco').textContent = orcamentoAtual.cliente.endereco;
+        document.getElementById('view-cliente-cidade').textContent = orcamentoAtual.cliente.cidade;
+        document.getElementById('view-cliente-cep').textContent = orcamentoAtual.cliente.cep;
+
+        // Atualiza o texto da condição de pagamento
+        document.getElementById('view-forma-pagamento').textContent = orcamentoAtual.pagamento.formaUsada;
+
+        // 4. CÁLCULOS (Lógica de Pagamento Separada - Implementação da requisição 1)
+        let subtotal = orcamentoAtual.itens.reduce((total, item) => total + (item.quantidade * item.valor), 0);
+        
+        const descVistaPerc = orcamentoAtual.pagamento.descontoVista;
+        const taxaCartaoPerc = orcamentoAtual.pagamento.taxaCartao;
+        const maxParcelas = orcamentoAtual.pagamento.parcelamentoMax;
+        const taxaParcela = orcamentoAtual.pagamento.taxaParcela;
+
+        // A. CÁLCULO À VISTA
+        const valorDesconto = subtotal * (descVistaPerc / 100);
+        const totalVista = subtotal - valorDesconto;
+
+        // B. CÁLCULO A PRAZO (CARTÃO)
+        // 1. Taxa inicial/Administrativa (calculada sobre o subtotal)
+        const valorTaxaAdministrativa = subtotal * (taxaCartaoPerc / 100);
+        let valorBaseComTaxa = subtotal + valorTaxaAdministrativa;
+
+        // 2. Juros de Parcelamento (calculado sobre o valor base + taxa inicial)
+        let valorJurosParcelamento = 0;
+        if (maxParcelas > 1 && taxaParcela > 0) {
+            // Juros Simples Mensal, aplicado a partir da 2ª parcela (total de parcelas - 1)
+            const taxaTotalJurosSimples = taxaParcela * (maxParcelas - 1);
+            valorJurosParcelamento = valorBaseComTaxa * (taxaTotalJurosSimples / 100);
+        }
+
+        const totalPrazo = valorBaseComTaxa + valorJurosParcelamento;
+        const totalTaxasCartao = valorTaxaAdministrativa + valorJurosParcelamento;
+        const valorParcelaMaxima = totalPrazo / maxParcelas;
+
+        // 5. ATUALIZAR CÁLCULOS NA VISUALIZAÇÃO
+        document.getElementById('calc-subtotal').textContent = formatarMoeda(subtotal);
+
+        // Opção à Vista
+        document.getElementById('view-desc-perc').textContent = descVistaPerc.toFixed(2);
+        document.getElementById('calc-desconto').textContent = formatarMoeda(valorDesconto);
+        document.getElementById('calc-total-vista').textContent = formatarMoeda(totalVista);
+
+        // Opção a Prazo
+        document.getElementById('calc-total-prazo').textContent = formatarMoeda(totalPrazo);
+        document.getElementById('calc-taxa-cartao').textContent = formatarMoeda(totalTaxasCartao);
+        document.getElementById('view-max-parcelas').textContent = maxParcelas;
+        document.getElementById('calc-parcela-maxima').textContent = `${maxParcelas}x de ${formatarMoeda(valorParcelaMaxima)}`;
+
+        // Renderiza itens novamente (para atualizar subtotais, se necessário)
+        renderizarItensOrcamento();
+    }
+
+    // --- ORÇAMENTO SALVAR/CARREGAR/DELETAR ---
+
+    function salvarOrcamento() {
+        // Garante que os dados do formulário estão no orcamentoAtual
+        atualizarVisualizacao(); 
+
+        // Cria uma cópia limpa e serializável
+        const orcamentoParaSalvar = JSON.parse(JSON.stringify(orcamentoAtual));
+        // Remove imagens Base64 grandes para economizar espaço de armazenamento
+        orcamentoParaSalvar.itens.forEach(item => {
+            item.imagem = ''; // A imagem é grande e deve ser re-carregada pelo produto se necessário
+        });
+
+        // Se estiver editando um orçamento existente
+        if (idOrcamentoEdicao) {
+            const index = orcamentosSalvos.findIndex(o => o.id === idOrcamentoEdicao);
+            if (index !== -1) {
+                orcamentosSalvos[index] = orcamentoParaSalvar;
+                alert(`Orçamento ${idOrcamentoEdicao} atualizado com sucesso!`);
+            } else {
+                 // Caso o ID de edição exista mas não esteja na lista salva (erro de estado)
+                idOrcamentoEdicao = null;
+                orcamentosSalvos.push(orcamentoParaSalvar);
+                alert(`Orçamento salvo como NOVO: ${orcamentoParaSalvar.id}!`);
+            }
+        } else {
+            // Novo orçamento
+            orcamentosSalvos.push(orcamentoParaSalvar);
+            idOrcamentoEdicao = orcamentoAtual.id; // Marca como editado/salvo
+            alert(`Orçamento salvo com sucesso! Código: ${orcamentoParaSalvar.id}`);
+        }
+
+        salvarLocal('orcamentosSalvos', orcamentosSalvos);
+        renderizarMeusOrcamentos();
+    }
+
+    /**
+     * Carrega um orçamento salvo na interface.
+     * @param {string} id O ID do orçamento a ser carregado.
+     */
+    function carregarOrcamentoSalvo(id) {
+        const orcamento = orcamentosSalvos.find(o => o.id === id);
+        if (orcamento) {
+            // Garante que o objeto cliente está completo
+            const orcamentoCompleto = {
+                ...orcamento,
+                pagamento: { ...orcamentoAtual.pagamento, ...orcamento.pagamento }
+            };
+            
+            carregarOrcamento(JSON.parse(JSON.stringify(orcamentoCompleto)));
+            idOrcamentoEdicao = id;
+            mudarAba('aba-orcamento-dados');
+            window.scrollTo(0, 0); 
+        } else {
+            alert('Orçamento não encontrado.');
+        }
+    }
+
+    /**
+     * Prepara a visualização e chama a função de impressão do navegador.
+     */
+    function gerarPDF() {
+        window.print();
+    }
+
+    /**
+     * Prepara a visualização de um orçamento salvo e chama a impressão.
+     * @param {string} id O ID do orçamento a ser impresso.
+     */
+    function imprimirOrcamentoSalvo(id) {
+        const orcamento = orcamentosSalvos.find(o => o.id === id);
+        if (orcamento) {
+            // 1. Clona o objeto para não alterar o salvo diretamente e carrega
+            carregarOrcamento(JSON.parse(JSON.stringify(orcamento)));
+            idOrcamentoEdicao = id; 
+
+            // 2. Muda para a aba de Orçamento para garantir que a visualização está visível
+            mudarAba('aba-orcamento-dados');
+
+            // 3. Espera um pouco para o DOM renderizar o novo conteúdo e chama a impressão
+            setTimeout(() => {
+                gerarPDF();
+            }, 500); // 500ms de atraso para garantir a renderização
+        } else {
+            alert('Orçamento não encontrado.');
+        }
+    }
+
+    function deletarOrcamento(id) {
+        if (confirm(`Tem certeza que deseja deletar o orçamento ${id}?`)) {
+            orcamentosSalvos = orcamentosSalvos.filter(o => o.id !== id);
+            salvarLocal('orcamentosSalvos', orcamentosSalvos);
+            renderizarMeusOrcamentos();
+            // Se o orçamento atual era o que foi deletado, inicia um novo
+            if (orcamentoAtual.id === id) {
+                limparOrcamento();
+            }
+        }
+    }
+
+    function limparOrcamento() {
+        const novoOrcamento = { 
+            id: gerarCodigo('ORC'),
+            dataEmissao: new Date().toISOString().split('T')[0],
+            validadeDias: 1,
+            prazoEntregaDias: 30,
+            cliente: { nome: "Nome do Cliente Aqui", doc: "00.000.000/0000-00", tel: "(99) 9 9999-9999", endereco: "Endereço Completo", cidade: "Londrina/PR", cep: "86015-050" },
+            itens: [],
+            pagamento: orcamentoAtual.pagamento // Mantém configs de pagamento
+        };
+        carregarOrcamento(novoOrcamento);
+        idOrcamentoEdicao = null;
+        alert('Novo orçamento iniciado.');
+    }
+
+    function renderizarMeusOrcamentos() {
+        const lista = document.getElementById('lista-meus-orcamentos');
+        lista.innerHTML = '';
+        if (orcamentosSalvos.length === 0) {
+            lista.innerHTML = '<li style="justify-content: center;">Nenhum orçamento salvo.</li>';
+            return;
+        }
+
+        // Ordena por data de emissão decrescente (mais recente primeiro)
+        orcamentosSalvos.sort((a, b) => new Date(b.dataEmissao) - new Date(a.dataEmissao));
+
+        orcamentosSalvos.forEach(orc => {
+            const total = orc.itens.reduce((t, i) => t + (i.quantidade * i.valor), 0);
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <div>
+                    <strong>${orc.id}</strong> - ${orc.cliente.nome}<br>
+                    <small>Emitido em ${new Date(orc.dataEmissao).toLocaleDateString('pt-BR')} | Total: ${formatarMoeda(total)}</small>
+                </div>
+                <div>
+                    <button onclick="carregarOrcamentoSalvo('${orc.id}')" class="btn-success">Editar</button>
+                    <button onclick="imprimirOrcamentoSalvo('${orc.id}')" class="btn-secondary">Imprimir</button>
+                    <button onclick="deletarOrcamento('${orc.id}')" class="btn-danger">Excluir</button>
+                </div>
+            `;
+            lista.appendChild(li);
+        });
+    }
+    
+    // --- GERAÇÃO DE DOCUMENTOS (HTML) ---
+    function gerarDocumentoHTML(tipo) {
+        // Garante que a visualização está atualizada antes de gerar
+        atualizarVisualizacao(); 
+        
+        const isRecibo = tipo === 'recibo';
+        const titulo = isRecibo ? 'RECIBO DE PAGAMENTO' : 'CONTRATO DE PRESTAÇÃO DE SERVIÇOS';
+        const total = isRecibo ? document.getElementById('calc-total-vista').textContent : document.getElementById('calc-total-prazo').textContent;
+        const totalExtenso = isRecibo ? valorPorExtenso(parseFloat(document.getElementById('orc-total-vista').value || 0)) : valorPorExtenso(orcamentoAtual.itens.reduce((t, i) => t + (i.quantidade * i.valor), 0));
+        const formaPagamento = orcamentoAtual.pagamento.formaUsada.replace(/\n/g, '<br>');
+
+        let htmlItens = `
+            ${isRecibo ? '' : `
+            <h4>DETALHAMENTO DOS ITENS/SERVIÇOS CONTRATADOS:</h4>
+            ${document.getElementById('view-lista-itens').outerHTML}
+            <div style="text-align: right; font-size: 1.2em; margin-top: 20px;">
+                <strong>TOTAL GERAL: ${total}</strong>
+            </div>
+            `}
+        `;
+        
+        let documentoConteudo = isRecibo ? `
+            <p style="text-align: justify; line-height: 1.6;">
+                Recebi(emos) de <strong>${orcamentoAtual.cliente.nome}</strong>,
+                CNPJ/CPF: <strong>${orcamentoAtual.cliente.doc}</strong>,
+                a importância de <strong>${total} (${totalExtenso})</strong>,
+                referente ao pagamento integral/parcial do Orçamento N° <strong>${orcamentoAtual.id}</strong>.
+            </p>
+            <p><strong>Refere-se a:</strong> Pagamento referente a itens e serviços descritos no Orçamento N° ${orcamentoAtual.id}.</p>
+            <p><strong>Data do Pagamento:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>
+        ` : `
+            <h4>PARTES CONTRATANTES:</h4>
+            <p><strong>CONTRATADA:</strong> ${dadosEmpresa.nome}, CNPJ: ${dadosEmpresa.cnpj}, Telefone: ${dadosEmpresa.tel}.</p>
+            <p><strong>CONTRATANTE:</strong> ${orcamentoAtual.cliente.nome}, CNPJ/CPF: ${orcamentoAtual.cliente.doc}, Endereço: ${orcamentoAtual.cliente.endereco}, ${orcamentoAtual.cliente.cidade}, CEP: ${orcamentoAtual.cliente.cep}, Telefone: ${orcamentoAtual.cliente.tel}.</p>
+
+            <h4>OBJETO DO CONTRATO:</h4>
+            <p style="text-align: justify;">O objeto do presente contrato é a prestação de serviços/fornecimento de produtos descritos no Orçamento N° <strong>${orcamentoAtual.id}</strong> anexo, no valor total de <strong>${total} (${totalExtenso})</strong>.</p>
+            
+            ${htmlItens}
+
+            <h4>CONDIÇÕES DE PAGAMENTO:</h4>
+            <p style="text-align: justify;">${formaPagamento}</p>
+
+            <h4>VIGÊNCIA E ENTREGA:</h4>
+            <p>O presente orçamento tem validade de ${orcamentoAtual.validadeDias} dia(s). O prazo de entrega/execução dos serviços é de ${orcamentoAtual.prazoEntregaDias} dias úteis, a contar da confirmação do pagamento da entrada, se aplicável.</p>
+            
+            <p style="text-align: justify; margin-top: 30px;">E, por estarem justos e contratados, assinam o presente em duas vias de igual teor e forma.</p>
+        `;
+
+        const documentoFinal = `
+            <html>
+            <head>
+                <title>${titulo} - ${orcamentoAtual.id}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 50px; color: #333; }
+                    .header { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 30px; }
+                    .header img { max-width: 150px; float: left; }
+                    .header div { text-align: right; }
+                    h1 { text-align: center; color: #00bcd4; }
+                    h4 { border-bottom: 1px solid #ccc; padding-bottom: 5px; margin-top: 30px; color: #00bcd4; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; color: #333; }
+                    .assinaturas { display: flex; justify-content: space-around; margin-top: 80px; text-align: center; }
+                    .assinatura-box { width: 45%; border-top: 1px solid #000; padding-top: 5px; }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <img src="${dadosEmpresa.logo || ''}" alt="Logo Empresa" style="${dadosEmpresa.logo ? '' : 'display: none;'}">
+                    <div style="text-align: right; margin-bottom: 20px;">
+                        <strong>${dadosEmpresa.nome}</strong><br>
+                        CNPJ: ${dadosEmpresa.cnpj}<br>
+                        Tel: ${dadosEmpresa.tel}
+                    </div>
+                </div>
+                <h1>${titulo} - ORÇAMENTO N° ${orcamentoAtual.id}</h1>
+
+                ${documentoConteudo}
+
+                <div class="assinaturas">
+                    <div class="assinatura-box">
+                        ${dadosEmpresa.nome} - CONTRATADA
+                    </div>
+                    <div class="assinatura-box">
+                        ${orcamentoAtual.cliente.nome} - CONTRATANTE
+                    </div>
+                </div>
+
+            </body>
+            </html>
+        `;
+
+        const newWindow = window.open('', '_blank');
+        newWindow.document.write(documentoFinal);
+        newWindow.document.close();
+    }
+
+    function gerarContrato() {
+        gerarDocumentoHTML('contrato');
+    }
+
+    function gerarRecibo() {
+        gerarDocumentoHTML('recibo');
+    }
+
+    // ######################################################################################
+    // 8. FUNÇÕES XLSX (Exportação e Importação de Itens)
+    // ######################################################################################
+
+    /**
+     * Exporta os itens atuais do orçamento para um arquivo XLSX.
+     */
+    function exportarXLSX() {
+        if (orcamentoAtual.itens.length === 0) {
+            alert('Não há itens no orçamento para exportar.');
+            return;
+        }
+
+        const dadosParaExportar = orcamentoAtual.itens.map(item => ({
+            "ID_ITEM": item.id,
+            "DESCRIÇÃO": item.descricao,
+            "DETALHES": item.detalhes,
+            "QUANTIDADE": item.quantidade,
+            "VALOR_UNITARIO": item.valor,
+            "SUBTOTAL": item.quantidade * item.valor,
+            "IMAGEM_BASE64": item.imagem // Inclui Base64 apenas para referência
+        }));
+
+        const ws = XLSX.utils.json_to_sheet(dadosParaExportar);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "ItensOrçamento");
+        
+        const nomeArquivo = `Orcamento_Itens_${orcamentoAtual.id}.xlsx`;
+        XLSX.writeFile(wb, nomeArquivo);
+    }
+
+    /**
+     * Importa itens de um arquivo XLSX e substitui/adiciona ao orçamento atual.
+     * Requer um arquivo com as colunas: DESCRIÇÃO, QUANTIDADE, VALOR_UNITARIO, DETALHES.
+     * @param {Event} event Evento de mudança do input de arquivo.
+     */
+    function importarXLSX(event) {
+        const file = event.target.files[0];
+        if (!file) {
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const data = new Uint8Array(e.target.result);
+            const workbook = XLSX.read(data, { type: 'array' });
+            const sheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[sheetName];
+            
+            // Converte a planilha para JSON (opções raw:true para manter números)
+            const json = XLSX.utils.sheet_to_json(worksheet, { header: 1, raw: true });
+
+            if (json.length < 2) {
+                alert('O arquivo XLSX não contém dados válidos.');
+                return;
+            }
+
+            const headers = json[0].map(h => typeof h === 'string' ? h.trim().toUpperCase() : '');
+            const requiredHeaders = ["DESCRIÇÃO", "QUANTIDADE", "VALOR_UNITARIO"];
+            const hasRequiredHeaders = requiredHeaders.every(h => headers.includes(h));
+
+            if (!hasRequiredHeaders) {
+                alert(`O arquivo deve ter as colunas: ${requiredHeaders.join(', ')}.`);
+                return;
+            }
+
+            const newItems = [];
+            const newItemsData = json.slice(1);
+            
+            const descIndex = headers.indexOf("DESCRIÇÃO");
+            const qtdIndex = headers.indexOf("QUANTIDADE");
+            const valorIndex = headers.indexOf("VALOR_UNITARIO");
+            const detalhesIndex = headers.indexOf("DETALHES");
+            
+            let idCounter = 0;
+
+            newItemsData.forEach(row => {
+                const descricao = row[descIndex];
+                const quantidade = parseFloat(row[qtdIndex]);
+                const valor = parseFloat(row[valorIndex]);
+                const detalhes = detalhesIndex !== -1 ? (row[detalhesIndex] || '') : '';
+
+                if (descricao && !isNaN(quantidade) && quantidade > 0 && !isNaN(valor) && valor >= 0) {
+                    newItems.push({
+                        id: gerarCodigo('ITEM_IMP'),
+                        descricao: String(descricao),
+                        detalhes: String(detalhes),
+                        quantidade: quantidade,
+                        valor: valor,
+                        imagem: '' // Imagens não podem ser importadas via XLSX facilmente
+                    });
+                }
+            });
+
+            if (newItems.length > 0) {
+                if (confirm(`Foram encontrados ${newItems.length} itens. Deseja ADICIONAR ou SUBSTITUIR os itens existentes? (Cancelar: ADICIONAR / OK: SUBSTITUIR)`)) {
+                    orcamentoAtual.itens = newItems; // Substituir
+                } else {
+                    orcamentoAtual.itens.push(...newItems); // Adicionar
+                }
+
+                alert(`${newItems.length} itens importados com sucesso!`);
+                renderizarItensOrcamento();
+                atualizarVisualizacao();
+                // Limpa o input de arquivo
+                document.getElementById('import-xlsx-file').value = ''; 
+            } else {
+                alert('Nenhum item válido encontrado no arquivo para importação.');
+            }
+        };
+
+        reader.onerror = function(ex) {
+            console.error(ex);
+            alert('Erro ao ler o arquivo.');
+        };
+
+        reader.readAsArrayBuffer(file);
+    }
+
+    // ######################################################################################
+    // 9. FUNÇÕES DE BACKUP (JSON)
+    // ######################################################################################
+    
+    // As funções JSON originais foram mantidas e renumeradas para se encaixarem após as novas XLSX
+
+    function limparFormulario(tipo) {
+        if (tipo === 'cliente') {
+            document.getElementById('cliente-id').value = '';
+            document.getElementById('cliente-nome').value = '';
+            document.getElementById('cliente-doc').value = '';
+            document.getElementById('cliente-tel').value = '';
+            document.getElementById('cliente-endereco').value = '';
+            document.getElementById('cliente-cidade').value = '';
+            document.getElementById('cliente-cep').value = '';
+            document.getElementById('busca-clientes').value = '';
+            renderizarClientes();
+        } else if (tipo === 'produto') {
+            document.getElementById('produto-id').value = '';
+            document.getElementById('produto-descricao').value = '';
+            document.getElementById('produto-detalhes').value = '';
+            document.getElementById('produto-valor').value = '';
+            document.getElementById('produto-imagem-file').value = '';
+            document.getElementById('produto-imagem-preview').src = '';
+            document.getElementById('produto-imagem-preview').style.display = 'none';
+            document.getElementById('busca-produtos').value = '';
+            renderizarProdutos();
+        } else if (tipo === 'item') {
+            document.getElementById('item-id').value = '';
+            document.getElementById('item-descricao').value = '';
+            document.getElementById('item-detalhes').value = '';
+            document.getElementById('item-quantidade').value = 1;
+            document.getElementById('item-valor').value = '';
+            document.getElementById('item-imagem-file').value = '';
+            document.getElementById('item-imagem-preview').src = '';
+            document.getElementById('item-imagem-preview').style.display = 'none';
+            document.getElementById('select-produto-orc').value = '';
+        }
+    }
+
+    // --- BACKUP JSON ---
+    function exportarBackup() {
+        const backupData = {
+            version: 'WORTECH-ERP-1.0',
+            clientesSalvos,
+            produtosSalvos,
+            orcamentosSalvos,
+            dadosEmpresa
+        };
+
+        const dataStr = JSON.stringify(backupData, null, 2);
+        const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+
+        const exportFileDefaultName = 'wortech_erp_backup.json';
+
+        let linkElement = document.createElement('a');
+        linkElement.setAttribute('href', dataUri);
+        linkElement.setAttribute('download', exportFileDefaultName);
+        linkElement.click();
+    }
+
+    function importarBackup(event) {
+        const file = event.target.files[0];
+        if (!file) {
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedData = JSON.parse(e.target.result);
+
+                if (importedData.version && importedData.version.startsWith('WORTECH-ERP-1.0')) {
+                    if (confirm('Atenção: A importação irá SOBRESCREVER todos os dados atuais (Clientes, Produtos, Orçamentos e Configurações). Deseja continuar?')) {
+                        clientesSalvos = importedData.clientesSalvos || [];
+                        produtosSalvos = importedData.produtosSalvos || [];
+                        orcamentosSalvos = importedData.orcamentosSalvos || [];
+                        dadosEmpresa = importedData.dadosEmpresa || dadosEmpresa; // Mescla para garantir que a estrutura original seja mantida se houver campos faltantes
+
+                        salvarLocal('clientesSalvos', clientesSalvos);
+                        salvarLocal('produtosSalvos', produtosSalvos);
+                        salvarLocal('orcamentosSalvos', orcamentosSalvos);
+                        salvarLocal('dadosEmpresa', dadosEmpresa);
+
+                        // Recarrega o estado do sistema
+                        carregarConfiguracaoEmpresa();
+                        // Inicia um novo orçamento (ou carrega o último salvo se preferir)
+                        orcamentoAtual = {
+                            id: gerarCodigo('ORC'),
+                            dataEmissao: new Date().toISOString().split('T')[0],
+                            validadeDias: 1,
+                            prazoEntregaDias: 30,
+                            cliente: { nome: "Nome do Cliente Aqui", doc: "00.000.000/0000-00", tel: "(99) 9 9999-9999", endereco: "Endereço Completo", cidade: "Londrina/PR", cep: "86015-050" },
+                            itens: [],
+                            pagamento: orcamentoAtual.pagamento // Mantém configs de pagamento
+                        };
+                        carregarOrcamento(orcamentoAtual);
+                    }
+
+                    alert('Dados importados com sucesso! O sistema foi recarregado.');
+                } else {
+                    alert('Erro: O arquivo JSON não parece ser um backup válido do WORTECH ERP.');
+                }
+            } catch (error) {
+                console.error('Erro na leitura do arquivo:', error);
+                alert('Erro ao processar o arquivo. Verifique se é um JSON válido.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function limparTodosDados() {
+        if (confirm('ATENÇÃO: Você tem certeza que deseja APAGAR TODOS os dados (Clientes, Produtos, Orçamentos e Configurações da Empresa)? Esta ação é irreversível!')) {
+            localStorage.clear();
+            alert('Todos os dados foram apagados. Recarregue a página para iniciar do zero.');
+            window.location.reload();
+        }
+    }
+</script>
+
+</body>
+</html>
